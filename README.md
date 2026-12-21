@@ -17,7 +17,7 @@ Verified on **one** setup:
 |---|---|
 | Board | Raspberry Pi 5 |
 | OS | Raspberry Pi OS, Debian 13 (Trixie), 64-bit |
-| Kernel | `6.18.68-v8-16k+` (installed with `rpi-update`) |
+| Kernel | `6.18.68-v8-16k+` (installed with `rpi-update`) and the stock apt kernel `6.18.65+rpt-rpi-2712` (driver builds, `wlan1` appears after reboot) |
 | Module | Heltec HT-HC01P **V2**, EU variant (863-870 MHz), on the HT-HC01P Raspberry Pi HAT |
 | Driver / firmware | Morse `morse_driver` and `morse-firmware`, tag `mm6108-2.3.0` |
 
@@ -31,7 +31,7 @@ What is **not** verified yet - please report your results:
 
 - operating as access point or station (`hostapd_s1g`, `wpa_supplicant_s1g`), radio range, throughput,
   TX power and regulatory behaviour
-- the stock apt kernel (`6.18.65+rpt-rpi-2712`), other kernel versions, 4k-page kernels
+- other kernel versions, 4k-page kernels
 - the HT-HC01P V1 (902-928 MHz) and other BCFs
 - SPI clocks above 5 MHz, and values of `spi_inter_block_delay_bytes` between 33 and 63
 - the DMA overlay variant `morse-hc01p` (only the PIO variant `morse-hc01p-nodma` was verified)

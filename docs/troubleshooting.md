@@ -7,6 +7,7 @@ Symptoms in the order you are likely to meet them.
 | `/sys/bus/spi/devices/` is empty, no SPI lines in `dmesg` | SPI not enabled / overlay not loaded | Install the overlay, add `dtoverlay=spi0-0cs` and `dtoverlay=morse-hc01p-nodma` to `config.txt`, reboot |
 | `spi0.0: chipselect 0 already in use`, `Failed to create SPI device for ...spidev@0` | the stock `spidev@0` node claims CE0 | `fragment@1` of the overlay disables `spidev0`; remove `dtparam=spi=on` |
 | `there is not valid maps for state default` | `spi0-0cs` emptied `spi0_cs_pins`, so the default pinctrl state is empty | the overlay sets `pinctrl-0 = <&spi0_pins>` explicitly (already included) |
+| `fatal error: mmrc-submodule/src/core/mmrc.h: No such file or directory` | driver cloned without its git submodule | clone with `--recurse-submodules` (done by the script); delete the old `~/morse_driver` first |
 | `modpost: "morse_vendor_*" undefined` | build config incomplete | build with `CONFIG_MORSE_VENDOR_COMMAND=y` (and `CONFIG_MORSE_SPI=y`) |
 | `error: #warning "SPI_CONTROLLER_ENABLE_CS_GPIOD macro not defined" [-Werror=cpp]` | `-Werror` in the driver's Makefile | `sed -i 's/ -Werror//' Makefile` (done by the script) |
 | `insmod: ... dot11ah/dot11ah.ko: No such file` | current driver versions build only `morse.ko` | load only `morse.ko` |
