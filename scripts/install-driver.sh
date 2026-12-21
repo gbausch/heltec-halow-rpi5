@@ -21,7 +21,9 @@ KDIR="/lib/modules/$(uname -r)/build"
 for t in git make gcc bc; do command -v "$t" >/dev/null || { echo "missing: $t (sudo apt install git build-essential bc)" >&2; exit 1; }; done
 [ ! -e "$SRC" ] || { echo "$SRC already exists - move it away or set SRC=..." >&2; exit 1; }
 
-git -c advice.detachedHead=false clone -q --depth 1 --branch "$TAG" https://github.com/MorseMicro/morse_driver "$SRC"
+# The rate control code (mmrc-submodule) is a git submodule and is needed for the build.
+git -c advice.detachedHead=false clone -q --depth 1 --branch "$TAG" \
+  --recurse-submodules --shallow-submodules https://github.com/MorseMicro/morse_driver "$SRC"
 cd "$SRC"
 git apply "$HERE"/patches/0001-*.patch
 # -Werror turns a harmless "#warning SPI_CONTROLLER_ENABLE_CS_GPIOD" into a build error.
