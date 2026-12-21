@@ -1,8 +1,7 @@
 # Access point
 
-**Not verified on hardware yet.** `hostapd_s1g` and `morse_cli` (tag `mm6108-2.3.0`) were built in a
-Debian Trixie arm64 container, and `hostapd_s1g` accepted the generated EU settings. Starting the AP
-on the module and connecting a station have not been tested.
+Verified on a Raspberry Pi 5 with kernel `6.18.65+rpt-rpi-2712`: the AP starts (`AP-ENABLED`, `iw` shows
+`type AP`). Connecting a station, range, throughput and start-up after a reboot are not verified yet.
 
 This step transmits. Read the BCF question in the [README](../README.md#status---read-this-first) first:
 a wrong BCF can mean wrong RF output power.
@@ -27,6 +26,9 @@ sudo morse_cli -i wlan1 channel                     # S1G frequency in use
 `iw` shows the mapped 5 GHz channel (S1G channel 5 appears as channel 36). That is how the driver works.
 
 ## If it does not start
+
+`rfkill: WLAN soft blocked` followed by `set_s1g_prim_chan_params command failed: ret=-100` means the radio
+is blocked: `sudo rfkill unblock wifi`, then `sudo systemctl restart halow-ap` (the service does this itself).
 
 If the `wlanN` names swapped, run the script again with `IFACE=wlanN`: config and service use a fixed name.
 

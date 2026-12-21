@@ -29,7 +29,7 @@ What works on that setup:
 
 What is **not** verified yet - please report your results:
 
-- operating as access point or station (`hostapd_s1g`, `wpa_supplicant_s1g`), radio range, throughput,
+- connecting a station to the access point, station mode (`wpa_supplicant_s1g`), radio range, throughput,
   TX power and regulatory behaviour
 - other kernel versions, 4k-page kernels
 - the HT-HC01P V1 (902-928 MHz) and other BCFs
@@ -155,7 +155,7 @@ More symptoms and fixes: [`docs/troubleshooting.md`](docs/troubleshooting.md).
 ## Access point
 
 `./scripts/install-ap.sh` builds Morse's `hostapd_s1g` and `morse_cli` and sets up a WPA3 access point,
-see [`docs/access-point.md`](docs/access-point.md). **Not verified on hardware yet.**
+see [`docs/access-point.md`](docs/access-point.md). The AP starts; connecting a station is not verified yet.
 
 ## Next steps (not covered yet)
 

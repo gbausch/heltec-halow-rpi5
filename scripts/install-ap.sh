@@ -101,6 +101,8 @@ After=sys-subsystem-net-devices-$IFACE.device NetworkManager.service
 
 [Service]
 ExecStartPre=/bin/sh -c 'readlink -f /sys/class/net/$IFACE/device/driver | grep -q morse'
+# Pi OS can leave Wi-Fi soft blocked; unblock the HaLow radio only.
+ExecStartPre=/bin/sh -c 'echo 0 | tee /sys/class/net/$IFACE/phy80211/rfkill*/soft'
 ExecStartPre=ip addr replace $ADDR dev $IFACE
 ExecStart=/usr/local/sbin/hostapd_s1g $CONF
 Restart=on-failure
