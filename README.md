@@ -152,8 +152,12 @@ Three independent problems on a Pi 5 with a 6.18 kernel:
 
 More symptoms and fixes: [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
+## Access point
+
+`./scripts/install-ap.sh` builds Morse's `hostapd_s1g` and `morse_cli` and sets up a WPA3 access point,
+see [`docs/access-point.md`](docs/access-point.md). **Not verified on hardware yet.**
+
 ## Next steps (not covered yet)
 
-Access point or station operation needs Morse's patched user-space tools. Tags matching the driver exist
-for `MorseMicro/hostap` (`hostapd_s1g`, `wpa_supplicant_s1g`) and `MorseMicro/morse_cli`
-(`mm6108-2.3.0`). A stock `hostapd` does not know S1G channels. Contributions welcome.
+Station operation needs `wpa_supplicant_s1g` from `MorseMicro/hostap` (same tag). DHCP, routing and
+bridging for the access point are not set up. Contributions welcome.
