@@ -1,0 +1,74 @@
+From: Gerold Bausch
+Subject: [PATCH] spi: toggle CS GPIO polarity around the SPI training burst
+
+On kernels without Morse's SPI_CONTROLLER_ENABLE_CS_GPIOD patch (e.g. the stock
+Raspberry Pi 6.18 kernel), SPI_CS_HIGH is ignored for GPIO chip selects while
+the controller is still enabled. The 0xFF training burst that switches the
+MM6108 into SPI mode then runs with CS low, and CMD63 fails with -EPROTO.
+Flip the CS GPIO descriptor's polarity by hand for the duration of the burst.
+
+Tested on: Raspberry Pi 5, Heltec HT-HC01P V2, morse_driver mm6108-2.3.0.
+
+Signed-off-by: Gerold Bausch
+---
+diff --git a/spi.c b/spi.c
+index eff4dba..3105d16 100644
+--- a/spi.c
++++ b/spi.c
+@@ -14,6 +14,7 @@
+ #include <linux/crc-itu-t.h>
+ #include <linux/spi/spi.h>
+ #include <linux/gpio.h>
++#include <linux/gpio/consumer.h>
+ 
+ #include "fno.h"
+ #include "morse.h"
+@@ -300,22 +301,39 @@ static int morse_spi_xfer(struct morse_spi *mspi, unsigned int len)
+ static void morse_spi_initsequence(struct morse_spi *mspi)
+ {
+ 	struct spi_device *spi = mspi->spi;
++	struct gpio_desc *cs = spi_get_csgpiod(spi, 0);
+ 
++	/*
++	 * The training burst must go out with the chip select line physically HIGH.
++	 * On kernels without the Morse SPI patch (e.g. stock Raspberry Pi OS 6.18),
++	 * SPI_CS_HIGH is ignored for GPIO chip selects: the line level is driven by the
++	 * GPIO descriptor's own polarity, while the controller is still enabled. The burst
++	 * then runs with CS low and the chip answers CMD63 with a bit-shifted response
++	 * (-EPROTO / "failed to init SPI with CMD63"). Flip the GPIO polarity by hand
++	 * for the duration of the burst.
++	 */
+ 	spi->mode |= SPI_CS_HIGH;
+ 	if (spi_setup(spi) != 0) {
+ 		/* Just warn; most cards work without it. */
+ 		dev_warn(&spi->dev, "can't change chip-select polarity\n");
+ 		spi->mode &= ~SPI_CS_HIGH;
+-	} else {
+-		/* We will send only 0xFF for training */
+-		memset(mspi->data, 0xFF, MM610X_BUF_SIZE);
+-		morse_spi_xfer(mspi, 18);
++		return;
++	}
+ 
+-		spi->mode &= ~SPI_CS_HIGH;
+-		if (spi_setup(spi) != 0) {
+-			/* Wot, we can't get the same setup we had before? */
+-			dev_err(&spi->dev, "can't restore chip-select polarity\n");
+-		}
++	if (cs)
++		gpiod_toggle_active_low(cs);
++
++	/* We will send only 0xFF for training */
++	memset(mspi->data, 0xFF, MM610X_BUF_SIZE);
++	morse_spi_xfer(mspi, 18);
++
++	if (cs)
++		gpiod_toggle_active_low(cs);
++
++	spi->mode &= ~SPI_CS_HIGH;
++	if (spi_setup(spi) != 0) {
++		/* Wot, we can't get the same setup we had before? */
++		dev_err(&spi->dev, "can't restore chip-select polarity\n");
+ 	}
+ }
+ 

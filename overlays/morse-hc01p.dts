@@ -1,0 +1,52 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * Heltec HT-HC01P (Morse Micro MM6108) on Raspberry Pi 5, SPI0 / CE0.
+ * VARIANT "dma": SPI0 keeps its default DMA setup.
+ *
+ * NOT verified with the working settings (spi_inter_block_delay_bytes=64): the first
+ * bring-up was done with the nodma variant. Try this one if you want DMA; if the
+ * kernel log shows "burst length" warnings and the firmware load fails, use nodma.
+ *
+ * Pins: see morse-hc01p-nodma.dts.
+ *
+ * config.txt (order matters, and dtparam=spi=on must NOT be set):
+ *   dtoverlay=spi0-0cs
+ *   dtoverlay=morse-hc01p
+ */
+
+/ {
+	compatible = "brcm,bcm2712";
+
+	fragment@0 {
+		target = <&spi0>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+
+			pinctrl-names = "default";
+			pinctrl-0 = <&spi0_pins>;
+
+			cs-gpios = <&gpio 8 1>;
+
+			mm6108@0 {
+				compatible = "morse,mm610x-spi";
+				reg = <0>;
+				spi-max-frequency = <5000000>;
+				reset-gpios = <&gpio 5 0>;
+				spi-irq-gpios = <&gpio 25 0>;
+				power-gpios = <&gpio 3 0>, <&gpio 7 0>;
+				status = "okay";
+			};
+		};
+	};
+
+	fragment@1 {
+		target = <&spidev0>;
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+};

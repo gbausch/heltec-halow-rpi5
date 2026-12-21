@@ -1,0 +1,5 @@
+# Add to /boot/firmware/config.txt. Order matters.
+# Remove or comment out "dtparam=spi=on" - it conflicts with spi0-0cs.
+[pi5]
+dtoverlay=spi0-0cs
+dtoverlay=morse-hc01p-nodma
